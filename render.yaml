@@ -1,0 +1,20 @@
+# Blueprint do Render: New > Blueprint e escolher o repositório.
+# Cria o serviço web e a base de dados PostgreSQL e liga-os (DATABASE_URL).
+databases:
+  - name: structquest-db
+    plan: free            # a BD gratuita expira ao fim de 30 dias: faz cópias ou passa a um plano pago
+    ipAllowList: []       # só aceita ligações internas (do serviço web, na mesma região)
+
+services:
+  - type: web
+    name: structquest-ap
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: structquest-db
+          property: connectionString
+      # BASE_URL é opcional: sem ela, o activityURL usa o domínio e o protocolo do pedido.
+      # Se o activityURL sair com http://, define BASE_URL no painel com o URL público do serviço.
